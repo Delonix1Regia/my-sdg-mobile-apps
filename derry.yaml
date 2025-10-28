@@ -1,0 +1,15 @@
+build:
+  (description): Generate auto-generated code
+  (scripts):
+    - dart run build_runner build --delete-conflicting-outputs
+
+clear:
+  (description): Clear cache of auto-generated code
+  (scripts):
+    - dart run build_runner clean
+
+create:
+  env:
+    (description): Copy .env file
+    (scripts):
+      - copy .env.example .env
