@@ -3,7 +3,7 @@ build:
   (scripts):
     - dart run build_runner build --delete-conflicting-outputs
 
-clear:
+clean:
   (description): Clear cache of auto-generated code
   (scripts):
     - dart run build_runner clean

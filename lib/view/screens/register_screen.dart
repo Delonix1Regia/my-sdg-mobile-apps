@@ -1,202 +1,173 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:app1/view/widgets/appbar_global_widget.dart';
 import 'package:app1/view/widgets/refresh_indicator_global_widget.dart';
 import 'package:app1/view/widgets/snackbar_global_widget.dart';
-import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
+import '../../viewmodel/register_viewmodel.dart';
 
 @RoutePage()
-class RegisterScreen extends StatefulWidget {
+class RegisterScreen extends StatelessWidget {
   const RegisterScreen({super.key});
 
   @override
-  State<RegisterScreen> createState() => _RegisterScreenState();
-}
-
-class _RegisterScreenState extends State<RegisterScreen> {
-  bool _isRecording = false;
-  String _statusText = "Tekan tombol mic untuk mulai merekam...";
-  int _currentPhase = 0;
-
-  final List<Map<String, dynamic>> _phases = [
-    {'label': 'Buka', 'count': 0, 'target': 5},
-    {'label': 'Tutup', 'count': 0, 'target': 5},
-    {'label': 'Filler', 'count': 0, 'target': 1},
-  ];
-
-  List<String> _logs = [];
-
-  Future<void> _handleRefresh() async {
-    await Future.delayed(const Duration(seconds: 1));
-
-    if (mounted) {
-      setState(() {
-        for (var phase in _phases) {
-          phase['count'] = 0;
-        }
-        _currentPhase = 0;
-        _logs.clear();
-        _isRecording = false;
-        _statusText =
-            "🔄 Data telah direset. Tekan tombol mic untuk mulai merekam...";
-      });
-
-      showSnackbar(
-        context: context,
-        type: SnackbarType.info,
-        message: "Semua data berhasil diperbarui!",
-      );
-    }
-  }
-
-  void _toggleRecording() async {
-    setState(() {
-      _isRecording = !_isRecording;
-      _statusText =
-          _isRecording
-              ? "🎙️ Sedang merekam kata '${_phases[_currentPhase]['label']}'..."
-              : "Memproses hasil rekaman...";
-    });
-
-    if (_isRecording) return;
-
-    await Future.delayed(const Duration(seconds: 1));
-
-    setState(() {
-      _phases[_currentPhase]['count']++;
-
-      _logs.add(
-        "Sample ${_phases[_currentPhase]['count']}/${_phases[_currentPhase]['target']} "
-        "(${_phases[_currentPhase]['label']}) tersimpan",
-      );
-
-      if (_phases[_currentPhase]['count'] >= _phases[_currentPhase]['target']) {
-        if (_currentPhase < _phases.length - 1) {
-          _currentPhase++;
-          _statusText =
-              "Lanjutkan dengan kata '${_phases[_currentPhase]['label']}' (${_phases[_currentPhase]['target']}x)";
-        } else {
-          _statusText =
-              "🎉 Semua sampel suara telah direkam. Registrasi selesai!";
-        }
-      } else {
-        _statusText =
-            "Siap merekam '${_phases[_currentPhase]['label']}' berikutnya...";
-      }
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final currentLabel = _phases[_currentPhase]['label'];
-    final currentCount = _phases[_currentPhase]['count'];
-    final targetCount = _phases[_currentPhase]['target'];
-
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: const AppbarGlobalWidget(
-        title: "Smart Door Garage - User Registration",
-      ),
-      body: RefreshIndicatorGlobalWidget(
-        onRefresh: _handleRefresh,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(20),
-          child: SizedBox(
-            height: MediaQuery.of(context).size.height * 0.9,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const SizedBox(height: 40),
-
-                // 🧭 STATUS
-                Text(
-                  _statusText,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-
-                const SizedBox(height: 40),
-
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  width: _isRecording ? 150 : 120,
-                  height: _isRecording ? 150 : 120,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors:
-                          _isRecording
-                              ? [Colors.redAccent, Colors.red.shade300]
-                              : [Colors.grey.shade400, Colors.grey.shade300],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+    return ChangeNotifierProvider(
+      create: (_) => RegisterViewModel()..init(),
+      child: Consumer<RegisterViewModel>(
+        builder: (context, vm, _) {
+          final current = vm.phases[vm.currentPhase];
+          return Scaffold(
+            backgroundColor: Colors.white,
+            appBar: const AppbarGlobalWidget(title: "User Voice Registration"),
+            body: RefreshIndicatorGlobalWidget(
+              onRefresh: () async {
+                await vm.refresh();
+                showSnackbar(
+                  context: context,
+                  type: SnackbarType.info,
+                  message: "Statistik berhasil diperbarui!",
+                );
+              },
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    Text(
+                      vm.statusText,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 16),
                     ),
-                    shape: BoxShape.circle,
-                    boxShadow:
-                        _isRecording
-                            ? [
-                              const BoxShadow(
-                                color: Colors.redAccent,
-                                blurRadius: 25,
-                                spreadRadius: 5,
-                              ),
-                            ]
-                            : [],
-                  ),
-                  child: IconButton(
-                    iconSize: 60,
-                    color: Colors.white,
-                    icon: Icon(_isRecording ? Icons.stop : Icons.mic),
-                    onPressed: _toggleRecording,
-                  ),
-                ),
+                    const SizedBox(height: 25),
 
-                const SizedBox(height: 30),
-
-                Text(
-                  "Progress: $currentLabel ($currentCount / $targetCount)",
-                  style: const TextStyle(fontSize: 16, color: Colors.black54),
-                ),
-
-                const SizedBox(height: 20),
-                const Divider(),
-
-                Column(
-                  children:
-                      _logs
-                          .map(
-                            (log) => Container(
-                              margin: const EdgeInsets.symmetric(vertical: 4),
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.shade300,
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 2),
+                    // 🎙️ Mic Button
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      width: vm.isRecording ? 150 : 120,
+                      height: vm.isRecording ? 150 : 120,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors:
+                              vm.isRecording
+                                  ? [Colors.redAccent, Colors.red.shade300]
+                                  : [
+                                    Colors.grey.shade400,
+                                    Colors.grey.shade300,
+                                  ],
+                        ),
+                        shape: BoxShape.circle,
+                        boxShadow:
+                            vm.isRecording
+                                ? [
+                                  const BoxShadow(
+                                    color: Colors.redAccent,
+                                    blurRadius: 25,
+                                    spreadRadius: 5,
                                   ),
-                                ],
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: Colors.grey.shade300),
+                                ]
+                                : [],
+                      ),
+                      child: IconButton(
+                        iconSize: 60,
+                        color: Colors.white,
+                        icon: Icon(vm.isRecording ? Icons.stop : Icons.mic),
+                        onPressed: vm.toggleRecording,
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // 🔄 Phase info
+                    Text(
+                      "Fase: ${current['label']} (${current['count']}/${current['target']})",
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+                    const Divider(),
+
+                    // 📋 Daftar file tiap phase
+                    for (int i = 0; i < vm.phases.length; i++) ...[
+                      Text(
+                        "${vm.phases[i]['label']} (${vm.phases[i]['count']}/${vm.phases[i]['target']})",
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      for (int j = 0; j < vm.phases[i]['files'].length; j++)
+                        Card(
+                          margin: const EdgeInsets.symmetric(vertical: 4),
+                          elevation: 2,
+                          child: ListTile(
+                            leading: IconButton(
+                              icon: Icon(
+                                vm.isPlaying ? Icons.stop : Icons.play_arrow,
+                                color: Colors.blueAccent,
                               ),
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  log,
-                                  style: const TextStyle(fontSize: 16),
-                                ),
-                              ),
+                              onPressed:
+                                  () => vm.playRecording(
+                                    vm.phases[i]['files'][j],
+                                  ),
                             ),
-                          )
-                          .toList(),
+                            title: Text(
+                              vm.phases[i]['files'][j].path
+                                  .split('/')
+                                  .last
+                                  .replaceAll('.m4a', ''),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            trailing: IconButton(
+                              icon: const Icon(
+                                Icons.delete,
+                                color: Colors.redAccent,
+                              ),
+                              onPressed: () {
+                                vm.deleteRecording(i, j);
+                                showSnackbar(
+                                  context: context,
+                                  type: SnackbarType.warning,
+                                  message: "Rekaman dihapus.",
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      const Divider(),
+                    ],
+
+                    const SizedBox(height: 20),
+
+                    ElevatedButton.icon(
+                      icon: const Icon(Icons.cloud_upload, color: Colors.white),
+                      label: const Text(
+                        "Submit",
+                        style: TextStyle(color: Colors.white),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color.fromARGB(255, 7, 26, 60),
+                        padding: const EdgeInsets.all(14),
+                      ),
+                      onPressed: () async {
+                        await vm.submitAll("User");
+                        showSnackbar(
+                          context: context,
+                          type: SnackbarType.success,
+                          message: "Semua data suara berhasil dikirim!",
+                        );
+                      },
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

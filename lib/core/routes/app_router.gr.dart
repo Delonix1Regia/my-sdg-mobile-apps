@@ -27,6 +27,13 @@ abstract class _$AppRouter extends RootStackRouter {
         child: const HomeScreen(),
       );
     },
+    LogDetailRoute.name: (routeData) {
+      final args = routeData.argsAs<LogDetailRouteArgs>();
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: LogDetailScreen(logData: args.logData),
+      );
+    },
     LogRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
@@ -80,6 +87,35 @@ class HomeRoute extends PageRouteInfo<void> {
   static const String name = 'HomeRoute';
 
   static const PageInfo<void> page = PageInfo<void>(name);
+}
+
+/// generated route for
+/// [LogDetailScreen]
+class LogDetailRoute extends PageRouteInfo<LogDetailRouteArgs> {
+  LogDetailRoute({
+    required Map<String, dynamic> logData,
+    List<PageRouteInfo>? children,
+  }) : super(
+          LogDetailRoute.name,
+          args: LogDetailRouteArgs(logData: logData),
+          initialChildren: children,
+        );
+
+  static const String name = 'LogDetailRoute';
+
+  static const PageInfo<LogDetailRouteArgs> page =
+      PageInfo<LogDetailRouteArgs>(name);
+}
+
+class LogDetailRouteArgs {
+  const LogDetailRouteArgs({required this.logData});
+
+  final Map<String, dynamic> logData;
+
+  @override
+  String toString() {
+    return 'LogDetailRouteArgs{logData: $logData}';
+  }
 }
 
 /// generated route for
