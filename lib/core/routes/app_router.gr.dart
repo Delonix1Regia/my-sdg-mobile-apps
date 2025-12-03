@@ -27,13 +27,6 @@ abstract class _$AppRouter extends RootStackRouter {
         child: const HomeScreen(),
       );
     },
-    LogDetailRoute.name: (routeData) {
-      final args = routeData.argsAs<LogDetailRouteArgs>();
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: LogDetailScreen(logData: args.logData),
-      );
-    },
     LogRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
@@ -44,12 +37,6 @@ abstract class _$AppRouter extends RootStackRouter {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const MainScreen(),
-      );
-    },
-    RegisterRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const RegisterScreen(),
       );
     },
     SplashRoute.name: (routeData) {
@@ -90,35 +77,6 @@ class HomeRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [LogDetailScreen]
-class LogDetailRoute extends PageRouteInfo<LogDetailRouteArgs> {
-  LogDetailRoute({
-    required Map<String, dynamic> logData,
-    List<PageRouteInfo>? children,
-  }) : super(
-          LogDetailRoute.name,
-          args: LogDetailRouteArgs(logData: logData),
-          initialChildren: children,
-        );
-
-  static const String name = 'LogDetailRoute';
-
-  static const PageInfo<LogDetailRouteArgs> page =
-      PageInfo<LogDetailRouteArgs>(name);
-}
-
-class LogDetailRouteArgs {
-  const LogDetailRouteArgs({required this.logData});
-
-  final Map<String, dynamic> logData;
-
-  @override
-  String toString() {
-    return 'LogDetailRouteArgs{logData: $logData}';
-  }
-}
-
-/// generated route for
 /// [LogScreen]
 class LogRoute extends PageRouteInfo<void> {
   const LogRoute({List<PageRouteInfo>? children})
@@ -142,20 +100,6 @@ class MainRoute extends PageRouteInfo<void> {
         );
 
   static const String name = 'MainRoute';
-
-  static const PageInfo<void> page = PageInfo<void>(name);
-}
-
-/// generated route for
-/// [RegisterScreen]
-class RegisterRoute extends PageRouteInfo<void> {
-  const RegisterRoute({List<PageRouteInfo>? children})
-      : super(
-          RegisterRoute.name,
-          initialChildren: children,
-        );
-
-  static const String name = 'RegisterRoute';
 
   static const PageInfo<void> page = PageInfo<void>(name);
 }

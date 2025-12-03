@@ -54,9 +54,6 @@ class LogScreen extends StatelessWidget {
                             ),
                             child: InkWell(
                               borderRadius: BorderRadius.circular(12),
-                              onTap: () {
-                                // context.pushRoute(LogDetailRoute(logData: log));
-                              },
                               child: ListTile(
                                 leading: CircleAvatar(
                                   backgroundColor: const Color.fromARGB(

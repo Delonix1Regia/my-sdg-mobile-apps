@@ -11,7 +11,6 @@ class MainScreen extends StatelessWidget {
     return AutoTabsRouter(
       routes: const [
         HomeRoute(),
-        RegisterRoute(),
         AnalyticsRoute(),
         LogRoute(),
       ],
@@ -51,10 +50,6 @@ class MainScreen extends StatelessWidget {
               unselectedItemColor: Colors.white70,
               items: const [
                 BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.mic),
-                  label: 'Register',
-                ),
                 BottomNavigationBarItem(
                   icon: Icon(Icons.bar_chart),
                   label: 'Analytics',

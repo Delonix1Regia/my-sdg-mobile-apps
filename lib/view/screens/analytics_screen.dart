@@ -58,7 +58,7 @@ class AnalyticsScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 16),
 
-                            // 📊 Grafik Bar
+                            // 📊 Grafik Bar Buka/Tutup
                             _buildBarChart(buka, tutup),
 
                             const SizedBox(height: 30),
@@ -79,7 +79,7 @@ class AnalyticsScreen extends StatelessWidget {
 
                             const Center(
                               child: Text(
-                                "Keberhasilan Deteksi & Perintah",
+                                "Distribusi Speaker Me vs NotMe",
                                 style: TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
@@ -87,7 +87,9 @@ class AnalyticsScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 12),
-                            _buildPieChart(buka, tutup, me, notMe),
+
+                            // ✔ Pie chart khusus Me vs NotMe
+                            _buildPieChart(me, notMe),
                           ],
                         ),
                       ),
@@ -225,10 +227,10 @@ class AnalyticsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPieChart(double buka, double tutup, double me, double notMe) {
+  // ================== PIE CHART ONLY ME vs NOTME ==================
+
+  Widget _buildPieChart(double me, double notMe) {
     final total = me + notMe + 0.0001;
-    final correct = (buka + tutup).toDouble();
-    final wrong = (me - correct).clamp(0, me).toDouble();
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -252,19 +254,8 @@ class AnalyticsScreen extends StatelessWidget {
                 sections: [
                   PieChartSectionData(
                     color: const Color(0xFF141563),
-                    value: correct,
-                    title: "${(correct / total * 100).toStringAsFixed(1)}%",
-                    radius: 60,
-                    titleStyle: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  PieChartSectionData(
-                    color: const Color(0xFF6278DB),
-                    value: wrong,
-                    title: "${(wrong / total * 100).toStringAsFixed(1)}%",
+                    value: me,
+                    title: "${(me / total * 100).toStringAsFixed(1)}%",
                     radius: 60,
                     titleStyle: const TextStyle(
                       color: Colors.white,
@@ -289,36 +280,24 @@ class AnalyticsScreen extends StatelessWidget {
               ),
             ),
           ),
+
           const SizedBox(height: 20),
-          _buildLegend(),
+          _buildLegendSimple(),
         ],
       ),
     );
   }
 
-  Widget _buildLegend() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: const [
-            _LegendDot(
-              color: Color(0xFF141563),
-              label: "'Me' + Perintah Benar",
-            ),
-            _LegendDot(
-              color: Color(0xFF6278DB),
-              label: "'Me' + Perintah Salah",
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [_LegendDot(color: Color(0xFF539CA2), label: "'NotMe'")],
-        ),
-      ],
+  Widget _buildLegendSimple() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 60),
+      child: Row(
+        children: const [
+          _LegendDot(color: Color(0xFF141563), label: "Speaker Me"),
+          SizedBox(width: 25),
+          _LegendDot(color: Color(0xFF539CA2), label: "Speaker NotMe"),
+        ],
+      ),
     );
   }
 }
@@ -331,6 +310,7 @@ class _LegendDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Container(
           width: 14,
