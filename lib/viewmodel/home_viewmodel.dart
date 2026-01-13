@@ -30,7 +30,6 @@ class HomeViewModel extends ChangeNotifier {
         return;
       }
 
-      // ⏳ WAJIB! Tunggu 5 detik sebelum stop
       await Future.delayed(const Duration(seconds: 5));
 
       await _recorderService.stopRecording();

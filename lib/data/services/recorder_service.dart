@@ -19,9 +19,9 @@ class RecorderService {
 
     await _recorder.start(
       const RecordConfig(
-        encoder: AudioEncoder.wav, // Wajib WAV
-        sampleRate: 16000, // Match training
-        bitRate: 256000, // Kualitas bagus
+        encoder: AudioEncoder.wav, 
+        sampleRate: 16000, 
+        bitRate: 256000, 
       ),
       path: _filePath!,
     );
